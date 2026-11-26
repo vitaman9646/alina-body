@@ -26,6 +26,8 @@ FLAT_PLATE = "/home/hermes/alina-body/alina-media/illustrations/flat/овощи-
 
 # topic keyword (regex, matched against lowercased title) -> source image
 SOURCES = [
+    # разгрузочная неделя / делоад — про отдых как часть программы, а не общий «casual»
+    (r"разгрузочн|делоад|отдых от тренировок", "char/post-workout.jpg"),
     # судороги / сводит ноги — про растяжку и уставшую мышцу, а не про выпад в парке
     (r"сводит|судорог|спазм", "char/stretch.jpg"),
     # впадины на бёдрах / hip dips — про анатомию и ягодичные, не про общий «casual»

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Батч фото упражнений курса: 2 фото на упражнение (старт + мёртвая точка).
 
-- Кадры: старт ~12% длительности, мёртвая точка ~48%.
-- nano-banana-2 image-to-image, 2K (12 кр/фото), референсы face-young-1.jpg + body-<angle>.jpg.
-- ПАРАЛЛЕЛЬНО: все createTask отправляются волнами (~3с), затем опрашиваются разом —
-  сервер генерит конкурентно, общее время ≈ один медленный снимок, не N×.
-- Идемпотентно: готовые скипаются (state content/exercise_photos_state.json).
+ИСПРАВЛЕНО (после фидбека владельца 2026-11-26):
+- Кадры берутся из НАЧАЛА видео (демо — первые ~8%, дальше тренер говорит в другом ракурсе):
+  старт ~3%, мёртвая точка ~8% (было 12%/48% — попадали в разговорную часть).
+- Мёртвая точка генерится ИЗ фото старта (image_input = [кадр мёртвой точки, фото старта, лицо]):
+  фон/одежда/человек те же, меняется только поза (чинит «меняется локация» и «старт=мёртвая точка»).
+- Параллельно: сначала все «старт», потом все «мёртвая точка» (зависит от своего старта).
 
 Запуск: python3 scripts/gen_exercise_batch.py --start 0 --count 10
 """
@@ -18,6 +19,9 @@ OUT_DIR = f"{ROOT}/alina-media/vahva/exercise"
 STATE_FILE = f"{ROOT}/content/exercise_photos_state.json"
 API = "https://api.kie.ai"
 CHAR_BASE = "https://tmzoyfhcajnukqotqspp.supabase.co/storage/v1/object/public/alina-media/char"
+
+FRAC_START = 0.03
+FRAC_DEAD = 0.06
 
 ANGLE = {
     "supported-side-leg-raise": "side",
@@ -99,7 +103,7 @@ def extract_frames(slug):
     if not d:
         return None
     paths = {}
-    for label, frac in [("start", 0.12), ("dead", 0.48)]:
+    for label, frac in [("start", FRAC_START), ("dead", FRAC_DEAD)]:
         out = os.path.join(FRAME_DIR, f"{slug}-{label}.jpg")
         ss = d * frac
         subprocess.run(["ffmpeg", "-y", "-ss", str(ss), "-i", video, "-frames:v", "1",
@@ -138,19 +142,48 @@ def poll(key, tid):
     return d.get("state"), (d.get("response") or {}).get("resultUrls") or [None]
 
 
-def prompt_for(ex, label):
-    ex_en = ex["en"].strip()
-    pos = ("starting position (top of the movement)" if label == "start"
-           else "the bottom/deepest point of the movement (point of maximum tension, right before the return)")
+def base_prompt(ex, pos_desc):
     return (
         f"Photorealistic full-body photo of a young athletic woman (Alina, fitness trainer, early 20s, "
-        f"sleek dark hair in a ponytail) performing a {ex_en}. Show the {pos}. She wears a coral-pink "
-        f"sports bra and sage green leggings with white sneakers. Home workout setting, light neutral "
-        f"background, warm natural light, even natural skin tone with no redness or flush on the nose and "
-        f"face. Keep the EXACT same exercise and pose as the reference frame — do not change the movement "
-        f"or body position. Replace the person with Alina's face and figure. Sharp focus, professional "
-        f"fitness photography."
+        f"sleek dark hair in a ponytail) performing a {ex['en'].strip()}. Show the {pos_desc}. She wears "
+        f"a coral-pink sports bra and sage green leggings with white sneakers. Home workout setting, "
+        f"light neutral background, warm natural light, even natural skin tone with no redness or flush "
+        f"on the nose and face. Keep the EXACT same exercise and pose as the reference frame — do not "
+        f"change the movement or body position. Replace the person with Alina's face and figure. Sharp "
+        f"focus, professional fitness photography."
     )
+
+
+def run_phase(key, jobs):
+    """jobs: list of {key, inp}. Параллельная отправка + опрос. Возвращает {key: url|None}."""
+    submitted = []
+    for j in jobs:
+        tid = submit(key, j["inp"])
+        if tid:
+            submitted.append((j, tid))
+            print(f"  + {j['key']}")
+        time.sleep(3)
+    urls = {}
+    pending = submitted[:]
+    t0 = time.time()
+    while pending and time.time() - t0 < 900:
+        time.sleep(8)
+        still = []
+        for j, tid in pending:
+            st, result = poll(key, tid)
+            if st == "success":
+                urls[j["key"]] = result[0]
+                print(f"  ✓ {j['key']}")
+            elif st == "fail":
+                urls[j["key"]] = None
+                print(f"  ✗ {j['key']} (fail)")
+            else:
+                still.append((j, tid))
+        pending = still
+    for j, tid in pending:
+        urls.setdefault(j["key"], None)
+        print(f"  ⏰ {j['key']} (timeout)")
+    return urls
 
 
 def main():
@@ -169,80 +202,83 @@ def main():
     state = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {}
     face = f"{CHAR_BASE}/face-young-1.jpg"
 
-    # 1. подготовить кадры + задачи для НЕготовых
-    tasks = []  # {slug, label, ex, frame_url, inp}
-    for ex in batch:
-        if state.get(ex["slug"], {}).get("done"):
-            continue
-        frames = extract_frames(ex["slug"])
-        if not frames:
-            continue
-        for label, fp in frames.items():
-            frame_url = upload(sb_url, sb_key, fp, f"vahva/frames/{ex['slug']}-{label}.jpg")
-            body = f"{CHAR_BASE}/body-{ex['angle']}.jpg"
-            inp = {"prompt": prompt_for(ex, label),
-                   "image_input": [frame_url, face, body],
-                   "aspect_ratio": "3:4", "resolution": "2K", "output_format": "jpg"}
-            tasks.append({"slug": ex["slug"], "label": label, "ex": ex, "inp": inp})
-    print(f"задач к генерации: {len(tasks)} (готово: {sum(1 for e in batch if state.get(e['slug'],{}).get('done'))})")
-
-    if not tasks:
-        print("нечего генерить")
+    pending = [e for e in batch if not state.get(e["slug"], {}).get("done")]
+    print(f"к генерации: {len(pending)} (готово: {len(batch) - len(pending)})")
+    if not pending:
         return
 
-    # 2. отправить все createTask волнами
-    submitted = []
-    for t in tasks:
-        tid = submit(key, t["inp"])
-        if tid:
-            submitted.append((t, tid))
-            print(f"  + {t['slug']}-{t['label']}")
-        time.sleep(3)
-    print(f"отправлено: {len(submitted)}/{len(tasks)}")
+    # 1. кадры + загрузка кадров
+    frames = {}  # slug -> {start: frame_url, dead: frame_url}
+    for ex in pending:
+        fr = extract_frames(ex["slug"])
+        if not fr:
+            continue
+        frames[ex["slug"]] = {
+            label: upload(sb_url, sb_key, fp, f"vahva/frames/{ex['slug']}-{label}.jpg")
+            for label, fp in fr.items()
+        }
+    print(f"кадры готовы: {len(frames)}")
 
-    # 3. опрашивать все разом
-    urls = {}
-    pending = submitted[:]
-    t0 = time.time()
-    while pending and time.time() - t0 < 900:
-        time.sleep(8)
-        still = []
-        for t, tid in pending:
-            st, result = poll(key, tid)
-            if st == "success":
-                urls[(t["slug"], t["label"])] = result[0]
-                print(f"  ✓ {t['slug']}-{t['label']}")
-            elif st == "fail":
-                urls[(t["slug"], t["label"])] = None
-                print(f"  ✗ {t['slug']}-{t['label']} (fail)")
-            else:
-                still.append((t, tid))
-        pending = still
-    for t, tid in pending:
-        urls.setdefault((t["slug"], t["label"]), None)
-        print(f"  ⏰ {t['slug']}-{t['label']} (timeout)")
+    # 2. фаза «старт» (параллельно)
+    start_jobs = []
+    for ex in pending:
+        if ex["slug"] not in frames:
+            continue
+        body = f"{CHAR_BASE}/body-{ex['angle']}.jpg"
+        inp = {"prompt": base_prompt(ex, "starting position (standing ready, before the movement begins)"),
+               "image_input": [frames[ex["slug"]]["start"], face, body],
+               "aspect_ratio": "3:4", "resolution": "2K", "output_format": "jpg"}
+        start_jobs.append({"key": f"{ex['slug']}-start", "inp": inp, "ex": ex})
+    print(f"фаза «старт»: {len(start_jobs)} фото")
+    start_urls = run_phase(key, start_jobs)
 
-    # 4. скачать + залить + сохранить state
-    by_slug = {}
-    for t in tasks:
-        by_slug.setdefault(t["slug"], {})[t["label"]] = urls.get((t["slug"], t["label"]))
-    for slug, labels in by_slug.items():
-        ex = next(t["ex"] for t in tasks if t["slug"] == slug)
-        rec = {}
-        ok = True
-        for label, url in labels.items():
-            if not url:
-                ok = False
-                continue
-            local = os.path.join(OUT_DIR, f"{slug}-{label}.jpg")
-            urllib.request.urlretrieve(url, local)
-            pub = upload(sb_url, sb_key, local, f"vahva/exercise/{slug}-{label}.jpg")
-            rec[label] = {"local": local, "public": pub}
-        if ok and len(rec) == 2:
-            state[slug] = {"done": True, "ru": ex["ru"], "angle": ex["angle"], **rec}
+    # 3. скачать старт, залить как фото (для референса мёртвой точки)
+    start_photo_url = {}
+    for ex in pending:
+        url = start_urls.get(f"{ex['slug']}-start")
+        if not url:
+            continue
+        local = os.path.join(OUT_DIR, f"{ex['slug']}-start.jpg")
+        urllib.request.urlretrieve(url, local)
+        start_photo_url[ex["slug"]] = upload(sb_url, sb_key, local, f"vahva/exercise/{ex['slug']}-start.jpg")
+
+    # 4. фаза «мёртвая точка» (параллельно, склейка с фото старта)
+    dead_jobs = []
+    for ex in pending:
+        if ex["slug"] not in frames or ex["slug"] not in start_photo_url:
+            continue
+        inp = {"prompt": (
+                   f"Same young athletic woman (Alina) in the SAME outfit and the SAME home workout "
+                   f"location and background as the second reference image (the start photo). Change ONLY "
+                   f"her body position to the dead point of the movement shown in the first reference "
+                   f"frame: {ex['en'].strip()} at the bottom/deepest point of maximum tension. Even natural "
+                   f"skin tone, no redness on nose and face, sharp focus."
+               ),
+               "image_input": [frames[ex["slug"]]["dead"], start_photo_url[ex["slug"]], face],
+               "aspect_ratio": "3:4", "resolution": "2K", "output_format": "jpg"}
+        dead_jobs.append({"key": f"{ex['slug']}-dead", "inp": inp, "ex": ex})
+    print(f"фаза «мёртвая точка»: {len(dead_jobs)} фото")
+    dead_urls = run_phase(key, dead_jobs)
+
+    # 5. скачать мёртвую точку + сохранить state
+    for ex in pending:
+        if ex["slug"] not in start_photo_url:
+            continue
+        dead_url = dead_urls.get(f"{ex['slug']}-dead")
+        if not dead_url:
+            continue
+        local = os.path.join(OUT_DIR, f"{ex['slug']}-dead.jpg")
+        urllib.request.urlretrieve(dead_url, local)
+        pub = upload(sb_url, sb_key, local, f"vahva/exercise/{ex['slug']}-dead.jpg")
+        state[ex["slug"]] = {
+            "done": True, "ru": ex["ru"], "angle": ex["angle"], "target": ex["target"],
+            "start": {"local": os.path.join(OUT_DIR, f"{ex['slug']}-start.jpg"),
+                      "public": start_photo_url[ex["slug"]]},
+            "dead": {"local": local, "public": pub},
+        }
     json.dump(state, open(STATE_FILE, "w"), ensure_ascii=False, indent=2)
 
-    print(f"\nготово упражнений: {sum(1 for e in batch if state.get(e['slug'],{}).get('done'))}")
+    print(f"\nготово: {sum(1 for e in batch if state.get(e['slug'],{}).get('done'))}/{len(batch)}")
 
 
 if __name__ == "__main__":
