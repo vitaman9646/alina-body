@@ -94,18 +94,19 @@ export default function CourseLanding() {
   return (
     <div className="min-h-screen bg-milk text-ink">
       {/* Hero */}
-      <section className="px-5 pt-12 pb-10 sm:px-8">
+      <section className="px-5 pt-12 pb-12 sm:px-8 sm:pt-20">
         <div className="mx-auto max-w-3xl">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-rose mb-8">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-rose mb-8">
             <ArrowLeft className="w-4 h-4" /> На главную
           </Link>
           {course.cover_url && (
-            <div className="mb-8 overflow-hidden rounded-2xl">
+            <div className="mb-8 overflow-hidden rounded-3xl shadow-[0_24px_60px_-32px_rgba(58,49,44,0.4)] ring-1 ring-ink/10">
               <img src={course.cover_url} alt={course.title} className="w-full h-64 sm:h-80 object-cover" />
             </div>
           )}
-          <h1 className="font-display text-3xl sm:text-5xl leading-tight mb-4">{course.title}</h1>
-          <p className="text-lg text-muted leading-relaxed mb-6">{course.description}</p>
+          <div className="text-[11px] uppercase tracking-[0.22em] text-rose mb-3">Онлайн-курс</div>
+          <h1 className="font-display text-3xl sm:text-5xl leading-[1.08] tracking-tight text-balance mb-4">{course.title}</h1>
+          <p className="text-lg text-muted leading-relaxed text-pretty mb-6">{course.description}</p>
 
           <div className="flex flex-wrap items-center gap-4 mb-8">
             <div className="font-display text-4xl text-rose">
@@ -120,7 +121,7 @@ export default function CourseLanding() {
           <button
             onClick={buy}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-8 py-4 text-[15px] font-medium text-cream transition hover:bg-[#2b241f] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-8 py-4 text-[15px] font-medium text-cream transition hover:bg-[#2b241f] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
           >
             {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
           </button>
@@ -130,9 +131,9 @@ export default function CourseLanding() {
       </section>
 
       {/* Что внутри */}
-      <section className="px-5 py-12 sm:px-8 bg-[#F3EBE3]">
+      <section className="px-5 py-16 sm:px-8 bg-[#F3EBE3]">
         <div className="mx-auto max-w-3xl">
-          <h2 className="font-display text-2xl sm:text-3xl mb-8">Что внутри курса</h2>
+          <h2 className="font-display text-2xl sm:text-4xl tracking-tight text-balance mb-8">Что внутри курса</h2>
           <div className="space-y-6">
             {course.modules.map((m, i) => (
               <div key={i} className="rounded-2xl bg-milk p-6">
@@ -159,16 +160,16 @@ export default function CourseLanding() {
       </section>
 
       {/* Финал */}
-      <section className="px-5 py-14 sm:px-8">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-rose/30 bg-blush/40 p-8 text-center">
-          <h2 className="font-display text-2xl sm:text-3xl mb-3">Сытно, полезно и без переплат</h2>
-          <p className="text-muted mb-6">
-            {course.modules.length} модулей · {lessonCount} уроков с граммовками, КБЖУ и себестоимостью — всё в одном курсе.
+      <section className="px-5 py-16 sm:py-20 sm:px-8">
+        <div className="mx-auto max-w-3xl rounded-3xl border border-rose/25 bg-blush/40 px-6 py-12 text-center sm:px-12">
+          <h2 className="font-display text-2xl sm:text-4xl leading-tight tracking-tight text-balance mb-4">Всё по шагам — от А до Я</h2>
+          <p className="mx-auto max-w-xl text-muted leading-relaxed text-pretty mb-8">
+            {course.modules.length} модулей · {lessonCount} уроков · доступ навсегда. Пошаговый план с понятными объяснениями.
           </p>
           <button
             onClick={buy}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full bg-rose px-8 py-4 text-[15px] font-semibold text-white transition hover:bg-[#c76a60] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-rose px-8 py-4 text-[15px] font-semibold text-white transition hover:bg-[#c76a60] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
           >
             <Check className="w-5 h-5" /> {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
           </button>

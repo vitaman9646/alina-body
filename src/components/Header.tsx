@@ -30,7 +30,9 @@ export default function Header() {
             <NavLink
               key={l.to}
               to={l.to}
-              className="text-[13px] tracking-wide text-stone transition hover:text-ink"
+              className={({ isActive }) =>
+                `text-[13px] tracking-wide transition hover:text-ink ${isActive ? 'font-medium text-ink' : 'text-stone'}`
+              }
             >
               {l.label}
             </NavLink>
@@ -42,7 +44,7 @@ export default function Header() {
             href={TG}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-ink px-5 py-2.5 text-[12px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f]"
+            className="rounded-full bg-ink px-5 py-2.5 text-[12px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
           >
             Telegram-канал
           </a>
@@ -70,7 +72,7 @@ export default function Header() {
               target="_blank"
               rel="noreferrer"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-ink px-5 py-3 text-[13px] text-cream"
+              className="mt-2 inline-flex items-center justify-center rounded-full bg-ink px-5 py-3 text-[13px] text-cream active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
             >
               Telegram-канал
             </a>

@@ -49,7 +49,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 }
 
 const btn =
-  'inline-flex items-center justify-center rounded-full px-7 py-3.5 text-[13px] font-medium tracking-[0.02em] transition-all duration-300';
+  'inline-flex items-center justify-center rounded-full px-7 py-3.5 text-[13px] font-medium tracking-[0.02em] transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose';
 
 const variants = {
   primary: 'bg-ink text-cream hover:bg-[#2b241f] shadow-[0_10px_30px_-12px_rgba(58,49,44,0.45)]',

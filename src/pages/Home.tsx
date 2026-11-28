@@ -14,6 +14,17 @@ type Post = {
   published_at: string;
 };
 
+type Course = {
+  id: string;
+  slug: string;
+  title: string;
+  short_description: string;
+  cover_url: string | null;
+  price: number;
+  modules_count: number;
+  lessons_count: number;
+};
+
 const TG = 'https://t.me/alinabodyfree';
 
 const pains = [
@@ -40,6 +51,7 @@ const channels = [
 export default function Home() {
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const load = async () => {
@@ -58,6 +70,16 @@ export default function Home() {
     api<Post[]>('/api/posts')
       .then(setPosts)
       .catch(() => setPosts([]));
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/mini-course-themes')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        const flat = (d.categories || []).flatMap((c: { courses?: Course[] }) => c.courses || []) as Course[];
+        setCourses(flat.sort((a, b) => b.price - a.price));
+      })
+      .catch(() => setCourses([]));
   }, []);
 
   return (
@@ -83,7 +105,7 @@ export default function Home() {
                 href={TG}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-[13px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f]"
+                className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-[13px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
               >
                 Перейти в Telegram
               </a>
@@ -142,7 +164,7 @@ export default function Home() {
                 href={TG}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[13px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f]"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[13px] font-medium tracking-wide text-cream transition hover:bg-[#2b241f] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
               >
                 Подписаться <ArrowRight size={15} />
               </a>
@@ -197,6 +219,60 @@ export default function Home() {
           </FadeIn>
         </div>
       </Section>
+
+      {courses.length > 0 && (
+        <Section id="courses">
+          <FadeIn>
+            <Eyebrow>Курсы</Eyebrow>
+            <h2 className="max-w-xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
+              Полные программы <span className="italic">по шагам</span>
+            </h2>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-stone">
+              Готовые системы от А до Я — тренировки и питание с граммовками, КБЖУ и техникой. Доступ навсегда.
+            </p>
+          </FadeIn>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((c, i) => (
+              <FadeIn key={c.slug} delay={i * 0.05}>
+                <Link
+                  to={`/course/${c.slug}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_-30px_rgba(58,49,44,0.4)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(58,49,44,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                >
+                  {c.cover_url ? (
+                    <div className="h-52 overflow-hidden">
+                      <img
+                        src={c.cover_url}
+                        alt={c.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-52 bg-blush" />
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="font-display text-[24px] leading-tight transition group-hover:text-rose">{c.title}</h3>
+                    {c.short_description && (
+                      <p className="mt-3 text-sm leading-relaxed text-stone line-clamp-2">{c.short_description}</p>
+                    )}
+                    <div className="mt-auto flex items-center justify-between border-t border-ink/8 pt-4">
+                      <span className="text-[12px] text-muted">
+                        {c.modules_count} модулей · {c.lessons_count} уроков
+                      </span>
+                      <span className="font-display text-[22px] text-rose">{c.price.toLocaleString('ru-RU')} ₽</span>
+                    </div>
+                  </div>
+                </Link>
+              </FadeIn>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <ButtonLink to="/courses" variant="ghost">
+              Все курсы <ArrowRight size={15} className="ml-2" />
+            </ButtonLink>
+          </div>
+        </Section>
+      )}
 
       <Section className="bg-[#F3EBE3]/50">
         <FadeIn>
@@ -324,7 +400,7 @@ export default function Home() {
               href={TG}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex rounded-full bg-cream px-8 py-3.5 text-[13px] font-medium text-ink transition hover:bg-white"
+              className="inline-flex rounded-full bg-cream px-8 py-3.5 text-[13px] font-medium text-ink transition hover:bg-white active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
             >
               Перейти в Telegram
             </a>
