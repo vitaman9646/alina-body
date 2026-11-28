@@ -228,7 +228,7 @@ export default function Home() {
               Полные программы <span className="italic">по шагам</span>
             </h2>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-stone">
-              Готовые системы от А до Я — тренировки и питание с граммовками, КБЖУ и техникой. Доступ навсегда.
+              Готовые системы питания от А до Я — рецепты с граммовками, КБЖУ и техникой. Доступ навсегда.
             </p>
           </FadeIn>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

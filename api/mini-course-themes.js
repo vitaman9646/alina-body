@@ -16,7 +16,6 @@ const supabaseAdmin = createClient(
 // категории полем `courses.category` (slug). Добавить категорию = добавить запись сюда.
 const CATEGORIES = [
   { slug: 'pitanie', title: 'Питание', description: 'Рецепты с граммовками и КБЖУ, техники готовки, бюджетное меню' },
-  { slug: 'trenirovki', title: 'Тренировки', description: 'Домашние программы: тонус, ягодицы, пилатес — по шагам и с техникой' },
 ];
 
 export default async function handler(req, res) {
@@ -38,6 +37,11 @@ export default async function handler(req, res) {
         .eq('slug', slug)
         .single();
       if (cErr || !course) {
+        return res.status(404).json({ error: 'Курс не найден' });
+      }
+
+      // Курс без категории не опубликован на сайте (черновик / не готов) — лендинг не показываем.
+      if (!course.category) {
         return res.status(404).json({ error: 'Курс не найден' });
       }
 

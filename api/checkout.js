@@ -88,6 +88,8 @@ export default async function handler(req, res) {
       .single();
     if (cErr) throw cErr;
     if (!course) return res.status(404).json({ error: 'Программа не найдена' });
+    // Курс без категории не опубликован на сайте — продажу блокируем.
+    if (!course.category) return res.status(404).json({ error: 'Программа недоступна' });
 
     // unique(user_id, course_id) на course_purchases → проверяем ЛЮБУЮ покупку, не только paid
     const { data: existingRows } = await supabase
