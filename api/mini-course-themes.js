@@ -16,6 +16,7 @@ const supabaseAdmin = createClient(
 // категории полем `courses.category` (slug). Добавить категорию = добавить запись сюда.
 const CATEGORIES = [
   { slug: 'pitanie', title: 'Питание', description: 'Рецепты с граммовками и КБЖУ, техники готовки, бюджетное меню' },
+  { slug: 'zabota-o-sebe', title: 'Забота о себе', description: 'Сон, осанка, уход и ежедневные привычки для лёгкости и свежести' },
 ];
 
 export default async function handler(req, res) {
