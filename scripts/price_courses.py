@@ -70,8 +70,16 @@ def price_for_score(s):
 
 def main():
     apply = "--apply" in sys.argv
+    slug_arg = None
+    if "--slug" in sys.argv:
+        i = sys.argv.index("--slug")
+        if i + 1 < len(sys.argv):
+            slug_arg = sys.argv[i + 1]
     courses = rest("GET", "courses?select=id,slug,title,price,category&order=sort_order")
-    courses = [c for c in courses if c.get("category")]  # только опубликованные (есть категория)
+    if slug_arg:
+        courses = [c for c in courses if c.get("slug") == slug_arg]
+    else:
+        courses = [c for c in courses if c.get("category")]  # только опубликованные (есть категория)
     print(f"{'курс':<22} {'уроков':>6} {'глубина':>8} {'медиа':>6} {'балл':>5} {'было':>6} {'→':>2} {'цена':>6}")
     print("-" * 66)
     for c in courses:
