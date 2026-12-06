@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../lib/api';
+import { FadeIn } from '../components/ui';
 
 interface Lesson {
   title: string;
@@ -100,33 +101,37 @@ export default function CourseLanding() {
             <ArrowLeft className="w-4 h-4" /> На главную
           </Link>
           {course.cover_url && (
-            <div className="mb-8 overflow-hidden rounded-3xl shadow-[0_24px_60px_-32px_rgba(58,49,44,0.4)] ring-1 ring-ink/10">
-              <img src={course.cover_url} alt={course.title} className="w-full h-64 sm:h-80 object-cover" />
-            </div>
+            <FadeIn>
+              <div className="mb-8 overflow-hidden rounded-3xl shadow-[0_24px_60px_-32px_rgba(58,49,44,0.4)] ring-1 ring-ink/10">
+                <img src={course.cover_url} alt={course.title} className="w-full h-64 sm:h-80 object-cover" />
+              </div>
+            </FadeIn>
           )}
-          <div className="text-[11px] uppercase tracking-[0.22em] text-rose mb-3">Онлайн-курс</div>
-          <h1 className="font-display text-3xl sm:text-5xl leading-[1.08] tracking-tight text-balance mb-4">{course.title}</h1>
-          <p className="text-lg text-muted leading-relaxed text-pretty mb-6">{course.description}</p>
+          <FadeIn delay={0.1}>
+            <div className="text-[11px] uppercase tracking-[0.22em] text-rose mb-3">Онлайн-курс</div>
+            <h1 className="font-display text-3xl sm:text-5xl leading-[1.08] tracking-tight text-balance mb-4">{course.title}</h1>
+            <p className="text-lg text-muted leading-relaxed text-pretty mb-6">{course.description}</p>
 
-          <div className="flex flex-wrap items-center gap-4 mb-8">
-            <div className="font-display text-4xl text-rose">
-              {course.price.toLocaleString('ru-RU')} ₽
+            <div className="flex flex-wrap items-center gap-4 mb-8">
+              <div className="font-display text-4xl text-rose">
+                {course.price.toLocaleString('ru-RU')} ₽
+              </div>
+              <div className="text-sm text-muted leading-tight">
+                <div>единоразово · доступ навсегда</div>
+                <div>{course.modules.length} модулей · {lessonCount} уроков</div>
+              </div>
             </div>
-            <div className="text-sm text-muted leading-tight">
-              <div>единоразово · доступ навсегда</div>
-              <div>{course.modules.length} модулей · {lessonCount} уроков</div>
-            </div>
-          </div>
 
-          <button
-            onClick={buy}
-            disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-8 py-4 text-[15px] font-medium text-cream transition hover:bg-[#2b241f] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
-          >
-            {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
-          </button>
-          <p className="mt-3 text-xs text-muted">Оплата картой или СБП, доступ открывается сразу после оплаты.</p>
-          {payError && <p className="mt-3 text-sm text-[#9a4b43]">{payError}</p>}
+            <button
+              onClick={buy}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-8 py-4 text-[15px] font-medium text-cream transition hover:bg-[#2b241f] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
+            >
+              {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
+            </button>
+            <p className="mt-3 text-xs text-muted">Оплата картой или СБП, доступ открывается сразу после оплаты.</p>
+            {payError && <p className="mt-3 text-sm text-[#9a4b43]">{payError}</p>}
+          </FadeIn>
         </div>
       </section>
 
@@ -136,24 +141,26 @@ export default function CourseLanding() {
           <h2 className="font-display text-2xl sm:text-4xl tracking-tight text-balance mb-8">Что внутри курса</h2>
           <div className="space-y-6">
             {course.modules.map((m, i) => (
-              <div key={i} className="rounded-2xl bg-milk p-6">
-                <div className="text-xs uppercase tracking-[0.2em] text-rose mb-1">Модуль {i + 1}</div>
-                <h3 className="font-display text-xl mb-1">{m.title}</h3>
-                <p className="text-sm text-muted mb-4">{m.lessons.length} уроков</p>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {m.lessons.slice(0, 8).map((l, j) => (
-                    <div key={j} className="overflow-hidden rounded-lg" title={l.title}>
-                      {l.image ? (
-                        <img src={l.image} alt={l.title} loading="lazy" className="aspect-square w-full object-cover" />
-                      ) : (
-                        <div className="aspect-square w-full bg-blush flex items-center justify-center text-[10px] text-muted text-center px-1">
-                          {l.title}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+              <FadeIn key={i} delay={i * 0.06}>
+                <div className="rounded-2xl bg-milk p-6">
+                  <div className="text-xs uppercase tracking-[0.2em] text-rose mb-1">Модуль {i + 1}</div>
+                  <h3 className="font-display text-xl mb-1">{m.title}</h3>
+                  <p className="text-sm text-muted mb-4">{m.lessons.length} уроков</p>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {m.lessons.slice(0, 8).map((l, j) => (
+                      <div key={j} className="overflow-hidden rounded-lg" title={l.title}>
+                        {l.image ? (
+                          <img src={l.image} alt={l.title} loading="lazy" className="aspect-square w-full object-cover" />
+                        ) : (
+                          <div className="aspect-square w-full bg-blush flex items-center justify-center text-[10px] text-muted text-center px-1">
+                            {l.title}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </div>
@@ -161,19 +168,21 @@ export default function CourseLanding() {
 
       {/* Финал */}
       <section className="px-5 py-16 sm:py-20 sm:px-8">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-rose/25 bg-blush/40 px-6 py-12 text-center sm:px-12">
-          <h2 className="font-display text-2xl sm:text-4xl leading-tight tracking-tight text-balance mb-4">Всё по шагам — от А до Я</h2>
-          <p className="mx-auto max-w-xl text-muted leading-relaxed text-pretty mb-8">
-            {course.modules.length} модулей · {lessonCount} уроков · доступ навсегда. Пошаговый план с понятными объяснениями.
-          </p>
-          <button
-            onClick={buy}
-            disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full bg-rose px-8 py-4 text-[15px] font-semibold text-white transition hover:bg-[#c76a60] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
-          >
-            <Check className="w-5 h-5" /> {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
-          </button>
-        </div>
+        <FadeIn>
+          <div className="mx-auto max-w-3xl rounded-3xl border border-rose/25 bg-blush/40 px-6 py-12 text-center sm:px-12">
+            <h2 className="font-display text-2xl sm:text-4xl leading-tight tracking-tight text-balance mb-4">Всё по шагам — от А до Я</h2>
+            <p className="mx-auto max-w-xl text-muted leading-relaxed text-pretty mb-8">
+              {course.modules.length} модулей · {lessonCount} уроков · доступ навсегда. Пошаговый план с понятными объяснениями.
+            </p>
+            <button
+              onClick={buy}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-full bg-rose px-8 py-4 text-[15px] font-semibold text-white transition hover:bg-[#c76a60] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose disabled:opacity-60"
+            >
+              <Check className="w-5 h-5" /> {busy ? 'Создаём платёж…' : `Купить за ${course.price.toLocaleString('ru-RU')} ₽`}
+            </button>
+          </div>
+        </FadeIn>
       </section>
     </div>
   );
