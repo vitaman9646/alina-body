@@ -284,6 +284,22 @@ export const leadMagnets: LeadMagnet[] = [
       { title: 'Морковно-апельсиновый', image: `${MEDIA}/smoothie-morkovno-apelsinovy.jpg` },
     ],
   },
+  {
+    slug: 'zhelezo',
+    title: 'Железо и энергия',
+    tagline: 'Постоянная усталость? Проверь ферритин: что сдавать, что есть и когда к врачу.',
+    description: '6 карточек-шпаргалок: как железо даёт энергию, симптомы и зона риска дефицита, какие анализы сдавать, что есть и красные флаги → к врачу.',
+    board: 'Железо и энергия',
+    tg: TG,
+    cards: [
+      { title: 'Железо = топливо', image: `${MEDIA}/zhelezo-1.jpg` },
+      { title: 'Как узнать дефицит', image: `${MEDIA}/zhelezo-2.jpg` },
+      { title: 'Кто в зоне риска', image: `${MEDIA}/zhelezo-3.jpg` },
+      { title: 'Какие анализы сдавать', image: `${MEDIA}/zhelezo-4.jpg` },
+      { title: 'Что есть для железа', image: `${MEDIA}/zhelezo-5.jpg` },
+      { title: 'Красные флаги → к врачу', image: `${MEDIA}/zhelezo-6.jpg` },
+    ],
+  },
 ];
 
 export function getLeadMagnet(slug: string): LeadMagnet | undefined {

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+import json, os, time, urllib.request
+
+API = "https://api.kie.ai"
+INPUT_URL = "https://tmzoyfhcajnukqotqspp.supabase.co/storage/v1/object/public/alina-media/vahva/exercise/supported-side-leg-raise-peak-v2.jpg"
+PROMPT = ("Lower the lifted leg down to the starting position: standing tall with both feet together, "
+          "one hand on the wall, side view. ONE single full-body figure only, no split panel, no duplicate "
+          "figure, no extra limb. Same woman, same outfit, same colors, same background, same muscle-map "
+          "style, NO coral or red anywhere.")
+
+
+def key():
+    for l in open(os.path.expanduser("~/credentials/kie.env")):
+        l = l.strip()
+        if "=" in l and not l.startswith("#"):
+            return l.split("=", 1)[1].strip()
+
+
+def gen(model, inp):
+    r = urllib.request.Request(API + "/api/v1/jobs/createTask", data=json.dumps({"model": model, "input": inp}).encode(),
+        headers={"Authorization": "Bearer " + K, "Content-Type": "application/json"})
+    rr = json.loads(urllib.request.urlopen(r, timeout=60).read())
+    tid = (rr.get("data") or {}).get("taskId")
+    if not tid:
+        return None, "createTask: " + json.dumps(rr)[:300]
+    for _ in range(60):
+        time.sleep(7)
+        dd = json.loads(urllib.request.urlopen(urllib.request.Request(API + f"/api/v1/jobs/recordInfo?taskId={tid}",
+            headers={"Authorization": "Bearer " + K}), timeout=60).read()).get("data", {})
+        if dd.get("state") == "success":
+            return (dd["response"].get("resultUrls") or [None])[0], None
+        if dd.get("state") == "fail":
+            return None, "fail: " + json.dumps(dd)[:300]
+    return None, "timeout"
+
+
+def main():
+    global K
+    K = key()
+    # try progressively minimal inputs
+    attempts = [
+        ("min", {"prompt": PROMPT, "image_urls": [INPUT_URL]}),
+        ("with_aspect", {"prompt": PROMPT, "image_urls": [INPUT_URL], "aspect_ratio": "3:4"}),
+    ]
+    for label, inp in attempts:
+        print(f"[nano-banana-edit] {label} …", flush=True)
+        url, err = gen("google/nano-banana-edit", inp)
+        if err:
+            print(f"  ❌ {err}", flush=True)
+            continue
+        out = "/home/hermes/alina-body/alina-media/vahva/exercise/test_edit_nanobanana-edit.jpg"
+        urllib.request.urlretrieve(url, out)
+        print(f"  ✓ {out} ({os.path.getsize(out)} bytes)", flush=True)
+        break
+
+
+if __name__ == "__main__":
+    main()

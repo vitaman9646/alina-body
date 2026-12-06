@@ -5,7 +5,7 @@
     <link>https://alina-body.fitness</link>
     <description>Бесплатные шпаргалки и материалы Alina Body — тренировки, питание, забота о себе.</description>
     <language>ru</language>
-    <lastBuildDate>Thu, 26 Nov 2026 05:12:46 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 16:18:04 GMT</lastBuildDate>
     <atom:link href="https://alina-body.fitness/materials.xml" rel="self" type="application/rss+xml" xmlns:atom="http://www.w3.org/2005/Atom"/>
         <item>
       <title><![CDATA[Гарвардская тарелка]]></title>
@@ -191,6 +191,17 @@
       <description><![CDATA[15 напитков под любую задачу — энергия, восстановление, перекусы без сахара.]]></description>
       <media:content url="https://tmzoyfhcajnukqotqspp.supabase.co/storage/v1/object/public/alina-media/pinterest/lead-smoothie.jpg" medium="image">
         <media:title type="plain">Смузи на каждый случай</media:title>
+      </media:content>
+      <category>lead-magnet</category>
+    </item>
+    <item>
+      <title><![CDATA[Железо и энергия]]></title>
+      <link>https://alina-body.fitness/lead/zhelezo</link>
+      <guid isPermaLink="true">https://alina-body.fitness/lead/zhelezo</guid>
+      <pubDate>Thu, 03 Dec 2026 16:18:04 GMT</pubDate>
+      <description><![CDATA[Постоянная усталость? Проверь ферритин: что сдавать, что есть и когда к врачу.]]></description>
+      <media:content url="https://tmzoyfhcajnukqotqspp.supabase.co/storage/v1/object/public/alina-media/pinterest/lead-zhelezo.jpg" medium="image">
+        <media:title type="plain">Железо и энергия</media:title>
       </media:content>
       <category>lead-magnet</category>
     </item>
