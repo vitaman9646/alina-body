@@ -46,10 +46,6 @@ STRATEGY.md
 # Черновики/скретч-исследования
 research/
 
-# Генерируемые пины Pinterest (пересобираются gen_course_pins.py / host_course_pins.py)
-public/pins/
-public/pins2/
-
 # Одноразовые инспекшн-скрипты (не часть конвейера)
 scripts/inspect_*.py
 
