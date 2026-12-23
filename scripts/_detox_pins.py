@@ -5,10 +5,10 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = "/home/hermes/alina-body"
 DATA = json.load(open(f"{ROOT}/content/detox-course.json"))
 DUP = json.load(open(f"{ROOT}/content/detox/dup-map.json")) if os.path.exists(f"{ROOT}/content/detox/dup-map.json") else {}
-OUT_DIR = f"{ROOT}/public/pins2"
+OUT_DIR = f"{ROOT}/public/pins3"
 OUT_CSV = f"{ROOT}/content/pinterest-perezagruzka-14.csv"
 SRC = "https://tmzoyfhcajnukqotqspp.supabase.co/storage/v1/object/public/alina-media/detox"
-HOST = "https://alina-body.fitness/pins2"
+HOST = "https://alina-body.fitness/pins3"
 LANDING = "https://alina-body.fitness/course/perezagruzka-14"
 BOARD = "Перезагрузка"
 BOARD_KW = "перезагрузка, лёгкое питание, пп рецепты, здоровое питание, меню на 14 дней, детокс питание"
