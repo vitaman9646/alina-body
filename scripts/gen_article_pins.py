@@ -26,6 +26,9 @@ FLAT_PLATE = "/home/hermes/alina-body/alina-media/illustrations/flat/овощи-
 
 # topic keyword (regex, matched against lowercased title) -> source image
 SOURCES = [
+    # диастаз прямых мышц живота — спокойный домашний разбор и бережная подача,
+    # а не планка (иначе «живот» в заголовке уводит в правило «пресс|живот|планк» → plank)
+    (r"диастаз|белая линия|межпрям", "char/post-workout.jpg"),
     # голень после прыжков / шинсплинт — про ударную нагрузку и бег по дорожке,
     # а не про планку (иначе «прыжк» в заголовке уводит в правило «кардио|прыжк» → side-plank)
     (r"голень|голени|шинсплинт|шин-сплинт", "char/outdoor.jpg"),
