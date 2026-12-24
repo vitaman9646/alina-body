@@ -97,7 +97,7 @@ def main():
             "Pinterest board": BOARD,
             "Thumbnail": "",
             "Description": desc,
-            "Link": LANDING,
+            "Link": f"{LANDING}?utm_content={slug}",
             "Publish date": (start + timedelta(days=day)).isoformat(),
             "Keywords": f"{title.lower()}, {BOARD_KW}",
         })
