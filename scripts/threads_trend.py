@@ -67,6 +67,9 @@ LOG_FILE = lambda p: os.path.join(BASE, "content", f"threads_trend_log_{p}.jsonl
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
+# Obscura (Rust headless) — CDP-эндпоинт. Держится systemd-сервисом obscura.service.
+OBSCURA_CDP = "http://127.0.0.1:9222"
+
 # JS-извлечение карточек: для каждого уникального поста — текст карточки + счётчики
 EXTRACT_JS = """
 () => {
@@ -94,11 +97,16 @@ EXTRACT_JS = """
 
 
 def scrape(keyword, scrolls=3, per_keyword=20):
-    """Собирает сырые карточки из поиска Threads по ключевому слову."""
+    """Собирает сырые карточки из поиска Threads по ключевому слову.
+
+    Браузер — obscura (Rust headless) через CDP, без процесса Chromium.
+    Соединение переиспользует запущенный сервер obscura serve (stealth).
+    """
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page(user_agent=UA)
+        browser = p.chromium.connect_over_cdp(OBSCURA_CDP)
+        ctx = browser.contexts[0] if browser.contexts else browser.new_context()
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
         try:
             page.goto(f"https://www.threads.com/search?q={keyword.replace(' ', '%20')}",
                       wait_until="domcontentloaded", timeout=45000)
@@ -108,7 +116,14 @@ def scrape(keyword, scrolls=3, per_keyword=20):
                 page.wait_for_timeout(1200)
             raw = page.evaluate(EXTRACT_JS)
         finally:
-            browser.close()
+            try:
+                page.close()
+            except Exception:
+                pass
+            try:
+                browser.close()
+            except Exception:
+                pass
     return raw
 
 
